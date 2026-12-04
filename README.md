@@ -39,18 +39,20 @@ An existing `venv/` created with Python 3.14 cannot be switched to 3.13 by activ
 ## Windows PowerShell quick start
 
 ```powershell
-py -3 -m venv .venv
+py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend\requirements.lock.txt
 npm ci --prefix frontend
 Push-Location frontend
 npx playwright install chromium
 Pop-Location
-py -3 scripts/run.py dev
+python scripts/run.py dev
 ```
+
+Python 3.13 must be installed and available to the Python launcher. If `.venv` already exists with another Python version, it cannot be converted in place; rename that environment (for example, to `.venv-py314`) before creating `.venv` with the command above. Verify the environment with `.\.venv\Scripts\python.exe --version`.
 
 Activation is optional; commands use the virtual-environment interpreter directly, so PowerShell activation policy changes are unnecessary. Stop with Ctrl+C. The implementation uses portable Python subprocess commands and pathlib, not shell-only launch scripts. Windows execution needs verification on an actual Windows host; current tests run on Linux.
 
-For an existing checked-out workspace, `python scripts/run.py install` performs the locked installs and installs the test browser. On Linux use `python3` if `python` is not the expected interpreter.
+For an existing checked-out workspace, `python scripts/run.py install` performs the locked installs and installs the test browser. On Windows, create `.venv` with `py -3.13 -m venv .venv` first so the installer does not inherit an incompatible interpreter; on Linux use `python3` if `python` is not the expected interpreter.
 
 ## Separate processes and migrations
 
