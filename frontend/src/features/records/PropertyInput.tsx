@@ -45,7 +45,6 @@ export function PropertyInput({
     'aria-label': label,
     disabled
   };
-  if (properties.kind === 'asset' && spec.key === 'scope_state') return <input {...common} type="checkbox" checked={value === 'In Scope'} onChange={e => onChange(e.target.checked ? 'In Scope' : 'Out of Scope')} />;
   if (spec.type === 'boolean') return <input {...common} type="checkbox" checked={value === true} onChange={e => onChange(e.target.checked)} />;
   if (spec.type === 'select') return <select {...common} className={`status-editor value-${String(value).toLowerCase().replaceAll(' ', '-')}`} value={String(value ?? '')} onChange={e => onChange(parseValue(spec, e.target.value))}>{spec.nullable ? <option value="">Not specified</option> : null}{choicesFor(spec, properties)?.map(choice => <option key={choice} value={choice}>{choice}</option>)}</select>;
   if (spec.type === 'tags' || spec.type === 'number') return <StructuredInput spec={spec} value={value} label={label} disabled={disabled} onChange={onChange} />;

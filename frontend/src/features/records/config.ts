@@ -35,7 +35,7 @@ export const configs: Record<RecordKind, RecordConfig> = {
   asset: {
     label: 'Scope & Assets',
     singular: 'Asset',
-    fields: [field('asset_type', 'Asset type', 'select', ['Application', 'Domain', 'Host', 'API', 'Environment', 'Other']), field('hostname_url', 'Hostname or URL'), field('environment', 'Environment'), field('scope_state', 'In scope?', 'select', ['In Scope', 'Out of Scope', 'Pending Confirmation']), field('authentication_requirements', 'Authentication requirements', 'textarea'), field('tags', 'Tags', 'tags')],
+    fields: [field('asset_type', 'Asset type', 'select', ['Application', 'Domain', 'Host', 'API', 'Environment', 'Other']), field('hostname_url', 'Hostname or URL'), field('environment', 'Environment'), field('scope_state', 'Scope state', 'select', ['In Scope', 'Out of Scope', 'Pending Confirmation']), field('authorization_confirmed', 'Explicit testing authorization confirmed', 'boolean'), field('approval_reference', 'Approval reference', 'text', undefined, true), field('authentication_requirements', 'Authentication requirements', 'textarea'), field('application_owner', 'Application owner', 'text', undefined, true), field('tags', 'Tags', 'tags')],
     columns: ['asset_type', 'hostname_url', 'environment', 'scope_state'],
     filters: ['asset_type', 'environment', 'scope_state'],
     statusKey: 'scope_state'
@@ -104,12 +104,6 @@ export const configs: Record<RecordKind, RecordConfig> = {
 };
 export function valueOf(properties: RecordProperties | null | undefined, key: string): unknown {
   return properties ? Reflect.get(properties, key) : undefined;
-}
-export function recordFieldChanges(properties: RecordProperties, key: keyof RecordChanges, value: unknown): RecordChanges {
-  if (properties.kind === 'asset' && key === 'scope_state' && (value === 'In Scope' || value === 'Out of Scope')) {
-    return { scope_state: value, authorization_confirmed: value === 'In Scope' };
-  }
-  return { [key]: value } as RecordChanges;
 }
 export function displayValue(value: unknown): string {
   if (value === null || value === undefined || value === '') return '—';

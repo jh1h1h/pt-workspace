@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef, type Row, type ColumnFiltersState, type SortingState, type RowSelectionState, type ColumnSizingState } from '@tanstack/react-table';
-import type { Page } from '../../api/types';
+import type { Page, PageChanges } from '../../api/types';
 import type { RecordKind, RecordProperties, RecordChanges } from '../../api/recordTypes';
 import { recordApi, recordKeys } from '../../api/records';
 import { useAutosave } from '../../hooks/useAutosave';
@@ -10,7 +10,7 @@ import { saves } from '../../hooks/saveCoordinator';
 import { SaveFeedback } from '../../editor/SavedDocument';
 import { Button } from '../../components/ui/button';
 import { Loading, ErrorMessage, Empty } from '../../components/Feedback';
-import { configs, valueOf, displayValue, recordFieldChanges, type FieldSpec } from './config';
+import { configs, valueOf, displayValue, type FieldSpec } from './config';
 import { PropertyInput } from './PropertyInput';
 import { ObservationDialog } from './DiscoveryPanel';
 import { CreateRecordDialog } from './CreateRecordDialog';
@@ -89,16 +89,21 @@ function EditableRow({
       });
       return;
     }
+    if (properties.kind === 'asset' && field === 'scope_state' && value === 'In Scope' && !properties.authorization_confirmed) {
+      setError(new Error('Open this asset and explicitly confirm testing authorization before selecting In Scope.'));
+      return;
+    }
     if (properties.kind === 'backlog' && field === 'status' && value === 'Blocked' && !properties.blocker_reason) {
       setBlocked(true);
       return;
     }
-    const changes = recordFieldChanges(properties, field, value);
     setProperties({
       ...properties,
-      ...changes
+      [field]: value
     } as RecordProperties);
-    save.change(changes);
+    save.change({
+      [field]: value
+    } as PageChanges);
   }
   return <RowContext.Provider value={{
     page,
